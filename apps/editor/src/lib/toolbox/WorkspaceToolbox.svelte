@@ -6,7 +6,7 @@
 
   import { Tooltip, TreeButtonItem, TreeView, type TreeViewItem } from '@the_dissidents/svelte-ui'
   import { Memorized } from "$lib/config/Memorized.svelte";
-  import { CogIcon, FileImageIcon, FileTextIcon, FolderOpenIcon, LibraryBigIcon, PaletteIcon, SaveIcon } from "@lucide/svelte";
+  import { CogIcon, FileImageIcon, FileTextIcon, FolderOpenIcon, LibraryBigIcon, PaletteIcon, SaveIcon, XIcon } from "@lucide/svelte";
   import { Workspace } from "$lib/workspace/Workspace.svelte";
   import { _ } from 'svelte-i18n';
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -155,6 +155,11 @@
       <Tooltip text={$_('workspace.open-new')}>
         <button onclick={askOpenWorkspace}>
           <FolderOpenIcon />
+        </button>
+      </Tooltip>
+      <Tooltip text={$_('workspace.close')}>
+        <button onclick={() => Workspace.close()}>
+          <XIcon />
         </button>
       </Tooltip>
     </div>

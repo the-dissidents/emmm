@@ -20,7 +20,7 @@
         ".": "./dist/index.js"
     },
     "peerDependencies": {
-        "@the_dissidents/minimal-jsx-runtime": "workspace:0.0.3"
+        "@the_dissidents/minimal-jsx-runtime": "workspace:"
     },
     "devDependencies": {
         "@eslint-react/eslint-plugin": "^5.28.8",

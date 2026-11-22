@@ -194,7 +194,8 @@
     "editing-temporary-stylesheet": "Editing temporary stylesheet that has not been saved into the workspace",
     "open-new": "open new workspace",
     "save": "save workspace",
-    "settings": "workspace settings"
+    "settings": "workspace settings",
+    "close": "close workspace"
   },
   "wkspconfig": {
     "asset-folder": "asset folder",

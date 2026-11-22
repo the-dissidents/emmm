@@ -3,7 +3,7 @@ import { Debug } from "$lib/Debug";
 /** Note: in case the executor is async, this class does **not** prevent it from being called while a previous invocation still running */
 export class DebouncedTask<Args extends any[]> {
     private lastTime = 0;
-    private scheduled?: NodeJS.Timeout;
+    private scheduled?: ReturnType<typeof setTimeout>;
     private currentArgs?: Args;
 
     constructor(

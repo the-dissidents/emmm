@@ -276,7 +276,7 @@ importers:
   packages/libemmm:
     dependencies:
       '@the_dissidents/minimal-jsx-runtime':
-        specifier: workspace:0.0.3
+        specifier: 'workspace:'
         version: link:../minimal-jsx-runtime
     devDependencies:
       '@eslint-react/eslint-plugin':

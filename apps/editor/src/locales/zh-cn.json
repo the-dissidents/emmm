@@ -195,6 +195,7 @@
     "settings": "工作空间设置",
     "save": "保存工作空间",
     "open-new": "打开新的工作空间",
+    "close": "关闭工作空间",
     "editing-temporary-library-file": "您正在修改没有保存到工作空间中的临时库文件",
     "editing-temporary-stylesheet": "您正在修改没有保存到工作空间中的临时样式表",
     "file": {

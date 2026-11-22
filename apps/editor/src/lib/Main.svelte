@@ -58,6 +58,13 @@
         d.editor?.reparse();
   }
 
+  // Apply the default library when no workspace is loaded, so that it takes
+  // effect even before the library document is opened.
+  if (Workspace.library.parseData)
+    onParseLibrary(Workspace.library.parseData);
+  else if (!Workspace.path)
+    onParseLibrary(Workspace.library.parse());
+
   function onParseDocument(doc: EmmmDocument | LibDocument, data: EmmmParseData) {
     doc.parseData = data;
     parsedStatus = $_('main.parsed-in', { values: { ms: data.parseTime.toFixed(0) } });

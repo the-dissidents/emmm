@@ -115,6 +115,33 @@ export class WorkspaceContext {
         return true;
     }
 
+    /**
+     * Close the current workspace, unloading all documents and plugins.
+     * @returns `true` if the workspace was closed
+     */
+    async close() {
+        if (!this.#path) return false;
+        if (!await this.askBeforeClose()) return false;
+
+        for (const doc of this.#documents)
+            doc.close();
+        this.#documents = [];
+        this.#activeId = null;
+        this.onActiveDocumentChanged.dispatch();
+
+        await this.plugins.unloadAll();
+
+        this.library.reset();
+        this.stylesheet.reset();
+
+        this.#path = null;
+        this.#name = null;
+        this.#assetPath = null;
+        defaultPath.set('');
+        this.onWorkspaceChanged.dispatch();
+        return true;
+    }
+
     get path() { return this.#path; }
     get name() { return this.#name; }
     get assetPath() { return this.#assetPath; }

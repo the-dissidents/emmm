@@ -95,8 +95,10 @@ export abstract class EditableDocument extends Document {
         }; // only autosave when changed
 
         await guardAsync(async () => {
-            if (!await fs.exists('autosave', { baseDir: fs.BaseDirectory.AppLocalData }))
-                await fs.mkdir('autosave', { baseDir: fs.BaseDirectory.AppLocalData });
+            await fs.mkdir('autosave', {
+                baseDir: fs.BaseDirectory.AppLocalData,
+                recursive: true,
+            });
             const autoSaveName = (await basename(this.name, '.' + this.extension))
                 + '_' + autosaveTimestamp() + '.' + this.extension;
             await fs.writeTextFile(
@@ -188,6 +190,14 @@ export abstract class FixedDocument extends EditableDocument {
         }
     }
 
+    /** Restore the bundled default contents, as if no workspace were loaded. */
+    reset() {
+        this.#path = null;
+        this.#temporary = true;
+        this.source = this.defaultSource();
+        this.dirty = false;
+    }
+
     override async save(): Promise<boolean> {
         const result = await super.save();
         if (result) this.#temporary = false;
@@ -209,13 +219,22 @@ export class LibDocument extends FixedDocument {
 
     async load(): Promise<void> {
         await super.load();
+        this.parse();
+    }
 
+    override reset() {
+        super.reset();
+        this.parse();
+    }
+
+    parse(): EmmmParseData {
         const start = performance.now();
         const ctx = new emmm.ParseContext(emmm.Configuration.from(CustomConfig, false));
         const scanner = new emmm.SimpleScanner(this.source, { name: this.name });
         const data = ctx.parse(scanner);
 
         this.parseData = { data, parseTime: performance.now() - start, inspector: null };
+        return this.parseData;
     }
 
     parseData = $state<EmmmParseData>();
