@@ -6,14 +6,16 @@ It appears, AFAIK, currently no CSS inlining library supports modern selectors l
 
 [Inheritance control](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Inheritance) (`inherit`, `revert`) is *NOT* supported.
 
-I wanted to add pseudo-element inlining as well, but without a `Window` this can become quite complicated so I dropped the idea.
+Pseudo-elements can be materialized with `inlineBeforeAfter(win)`, which turns `::before`/`::after` content into `<span>`s carrying the pseudo-element's cascaded styles.
 
 *I don't know yet* whether shorthand properties and nested rules are rigorously handled.
 
 ## Usage
 
 ```typescript
-import { inlineCss } from "@the_dissidents/dom-css-inliner";
+import { inlineBeforeAfter, inlineCss } from "@the_dissidents/dom-css-inliner";
+
+inlineBeforeAfter(myWindow);
 
 inlineCss(myDocument, {
     removeStyleTags: true,

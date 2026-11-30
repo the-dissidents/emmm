@@ -1,3 +1,4 @@
+import { pseudoElementOriginSelector, splitSelectorList } from "./pseudo-selector.js";
 import { calculateSpecificity, compareSpecificity, Specificity } from "./specificity.js";
 import { DOMUtil } from "./util.js";
 
@@ -32,34 +33,162 @@ export type InlineCssOptions = {
     filter?: (el: HTMLElement) => boolean,
 };
 
-export function inlineBeforeAfter(win: Window) {
-    const doc = win.document;
-    const befores = new Map<string, string>();
-    const afters = new Map<string, string>();
+type Rule = {
+    rule: CSSStyleRule;
+    specificity: Specificity;
+    sourceOrder: number;
+};
 
-    // prepare ::before/::after data
-    doc.querySelectorAll('*').forEach((elem) => {
-        const path = DOMUtil.pathOf(elem);
-        getPseudo('::before', befores);
-        getPseudo('::after', afters);
+type PseudoElement = '::before' | '::after';
 
-        function getPseudo(c: string, s: Map<string, string>) {
-            let content = win
-                .getComputedStyle(elem, c)
-                .getPropertyValue('content');
-            if (content && content !== 'none' && content !== "normal") {
-                s.set(path, DOMUtil.parseCssString(content));
+type PseudoRule = Rule & {
+    pseudo: PseudoElement;
+    originSelector: string;
+};
+
+type PseudoData = {
+    text: string;
+    styles: Map<string, { value: string; priority: string }>;
+};
+
+const PSEUDO_ELEMENTS: PseudoElement[] = ['::before', '::after'];
+
+function collectRules(doc: Document): Rule[] {
+    const allRules: Rule[] = [];
+    doc.querySelectorAll('style').forEach(style => {
+        Array.from(style.sheet?.cssRules ?? []).forEach(rule => {
+            if (rule.constructor.name == 'CSSStyleRule') {
+                const styleRule = rule as CSSStyleRule;
+                allRules.push({
+                    rule: styleRule,
+                    specificity: calculateSpecificity(styleRule.selectorText),
+                    sourceOrder: allRules.length,
+                });
+            }
+        });
+    });
+    return allRules;
+}
+
+function collectPseudoRules(doc: Document): PseudoRule[] {
+    const pseudoRules: PseudoRule[] = [];
+
+    for (const base of collectRules(doc)) {
+        for (const selector of splitSelectorList(base.rule.selectorText)) {
+            for (const pseudo of PSEUDO_ELEMENTS) {
+                const originSelector = pseudoElementOriginSelector(
+                    selector, pseudo.slice(2) as 'before' | 'after');
+                if (originSelector === null) continue;
+                pseudoRules.push({
+                    rule: base.rule,
+                    specificity: calculateSpecificity(selector),
+                    sourceOrder: base.sourceOrder,
+                    pseudo,
+                    originSelector,
+                });
             }
         }
+    }
+
+    return pseudoRules;
+}
+
+function sortRulesByCascade(rules: Rule[]): void {
+    rules.sort((a, b) => {
+        const specCompare = compareSpecificity(a.specificity, b.specificity);
+        return specCompare !== 0 ? specCompare : a.sourceOrder - b.sourceOrder;
+    });
+}
+
+function cascadeDeclarations(rules: Rule[]) {
+    const finalStyles = new Map<string, { value: string; priority: string }>();
+
+    rules.forEach(({ rule }) => {
+        [...rule.style].forEach(propName => {
+            const value = rule.style.getPropertyValue(propName);
+            const priority = rule.style.getPropertyPriority(propName);
+
+            const existing = finalStyles.get(propName);
+            if (!existing || priority === 'important' || existing.priority !== 'important') {
+                finalStyles.set(propName, { value, priority });
+            }
+        });
     });
 
-    for (const elem of [...doc.body.querySelectorAll('*')]) {
-        // inline all ::before and ::after
-        const path = DOMUtil.pathOf(elem);
-        const before = befores.get(path);
-        const after = afters.get(path);
-        if (before) elem.insertBefore(doc.createTextNode(before), elem.firstChild);
-        if (after) elem.appendChild(doc.createTextNode(after));
+    return finalStyles;
+}
+
+function matchesOrigin(element: HTMLElement, selector: string): boolean {
+    if (selector === '*') return true;
+    try {
+        return element.matches(selector);
+    } catch (_) {
+        return false;
+    }
+}
+
+function pseudoDeclarations(
+    element: HTMLElement,
+    pseudo: PseudoElement,
+    rules: PseudoRule[]
+): Map<string, { value: string; priority: string }> {
+    const matching = rules.filter(
+        rule => rule.pseudo === pseudo && matchesOrigin(element, rule.originSelector));
+    sortRulesByCascade(matching);
+    return cascadeDeclarations(matching);
+}
+
+export function inlineBeforeAfter(win: Window) {
+    const doc = win.document;
+    const body = doc.body;
+    if (!body) return;
+
+    const pseudoRules = collectPseudoRules(doc);
+    const pending = new Map<HTMLElement, { before?: PseudoData; after?: PseudoData }>();
+
+    // Snapshot the pseudo content and styles before mutating the DOM.
+    for (const element of [body, ...body.querySelectorAll<HTMLElement>('*')]) {
+        const before = getPseudo(element, '::before');
+        const after = getPseudo(element, '::after');
+        if (before || after) pending.set(element, { before, after });
+    }
+
+    for (const [element, { before, after }] of pending) {
+        if (before) {
+            const span = createPseudoSpan(before);
+            element.insertBefore(span, element.firstChild);
+        }
+        if (after) {
+            const span = createPseudoSpan(after);
+            element.appendChild(span);
+        }
+    }
+
+    function getPseudo(element: HTMLElement, pseudo: PseudoElement): PseudoData | undefined {
+        const content = win
+            .getComputedStyle(element, pseudo)
+            .getPropertyValue('content')
+            .trim();
+
+        if (!content || content === 'none' || content === 'normal') return;
+
+        return {
+            text: DOMUtil.parseCssContent(content),
+            styles: pseudoDeclarations(element, pseudo, pseudoRules),
+        };
+    }
+
+    function createPseudoSpan(data: PseudoData): HTMLSpanElement {
+        const span = doc.createElement('span');
+
+        data.styles.forEach(({ value, priority }, prop) => {
+            // `content` belongs to the pseudo-element, not the replacement span.
+            if (prop.toLowerCase() !== 'content')
+                span.style.setProperty(prop, value, priority);
+        });
+
+        span.textContent = data.text;
+        return span;
     }
 }
 
@@ -107,25 +236,7 @@ export function convertNewlines(win: Window, root?: Node) {
 }
 
 export function inlineCss(doc: Document, options: InlineCssOptions = {}) {
-    type Rule = {
-        rule: CSSStyleRule;
-        specificity: Specificity;
-        sourceOrder: number;
-    };
-
-    const allRules: Rule[] = [];
-    doc.querySelectorAll('style').forEach(style => {
-        Array.from(style.sheet?.cssRules ?? []).forEach(rule => {
-            if (rule.constructor.name == 'CSSStyleRule') {
-                const styleRule = rule as CSSStyleRule;
-                allRules.push({
-                    rule: styleRule,
-                    specificity: calculateSpecificity(styleRule.selectorText),
-                    sourceOrder: allRules.length,
-                });
-            }
-        });
-    });
+    const allRules = collectRules(doc);
 
     const allElements = [doc.body, ...Array.from(doc.body.querySelectorAll<HTMLElement>('*'))];
     allElements.forEach(element => {
@@ -134,23 +245,9 @@ export function inlineCss(doc: Document, options: InlineCssOptions = {}) {
         const matchingRules: Rule[] =
             allRules.filter(x => element.matches(x.rule.selectorText));
 
-        matchingRules.sort((a, b) => {
-            const specCompare = compareSpecificity(a.specificity, b.specificity);
-            return specCompare !== 0 ? specCompare : a.sourceOrder - b.sourceOrder;
-        });
+        sortRulesByCascade(matchingRules);
 
-        const finalStyles = new Map<string, { value: string; priority: string }>();
-        matchingRules.forEach(({ rule }) => {
-            [...rule.style].forEach(propName => {
-                const value = rule.style.getPropertyValue(propName);
-                const priority = rule.style.getPropertyPriority(propName);
-
-                const existing = finalStyles.get(propName);
-                if (!existing || priority === 'important' || existing.priority !== 'important') {
-                    finalStyles.set(propName, { value, priority });
-                }
-            });
-        });
+        const finalStyles = cascadeDeclarations(matchingRules);
 
         finalStyles.forEach(({ value, priority }, prop) => {
             element.style.setProperty(prop, value, priority);
