@@ -1,0 +1,42 @@
+@use 'sass:list';
+
+// Shorthand for `var(--#{$name})`.
+@function v($name) {
+  @return var(--#{$name});
+}
+
+// Appends `var(--#{$var})` to `$expr`, for shorthands like `border` or `box-shadow`.
+@function ve($expr, $var) {
+  @return list.append($expr, var(--#{$var}));
+}
+
+@mixin light {
+  @media (prefers-color-scheme: light) {
+    @content;
+  }
+}
+@mixin dark {
+  @media (prefers-color-scheme: dark) {
+    @content;
+  }
+}
+
+// Sets `$prop` to `var(--#{$prefix}-light)` / `var(--#{$prefix}-dark)`,
+// e.g. `@include colorvars(color, separator)`.
+@mixin colorvars($prop, $prefix) {
+  #{$prop}: var(--#{$prefix}-light);
+
+  @include dark {
+    #{$prop}: var(--#{$prefix}-dark);
+  }
+}
+
+// Sets `$prop` to `$light` in light mode and `$dark` in dark mode. Useful for
+// values assembled from multiple parts, e.g. `border` or `box-shadow`.
+@mixin colors($prop, $light, $dark) {
+  #{$prop}: $light;
+
+  @include dark {
+    #{$prop}: $dark;
+  }
+}

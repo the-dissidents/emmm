@@ -352,6 +352,8 @@
 </div>
 
 <style lang='scss'>
+  @use '../util' as *;
+
   label {
     font-size: 85%;
   }
@@ -365,19 +367,21 @@
     resize: none;
     overflow: visible;
     border-radius: 2px;
-    border: 1px solid gray;
+    border: 1px solid;
+    @include colorvars(border-color, box-border);
     padding: 5px;
     box-sizing: border-box;
   }
 
   iframe {
-    border: 1px solid gray;
+    border: 1px solid;
+    @include colorvars(border-color, box-border);
     border-radius: 3px;
     box-sizing: border-box;
     position: sticky;
 
     &.inverted {
-      @media (prefers-color-scheme: dark) {
+      @include dark {
         filter: invert(100%);
       }
     }
@@ -394,15 +398,9 @@
     font-size: 85%;
     border-radius: 3px;
     padding: 0 10px;
-
-    @media (prefers-color-scheme: light) {
-      border: 1px solid pink;
-      background-color: lightpink;
-    }
-    @media (prefers-color-scheme: dark) {
-      border: 1px solid rgb(118, 81, 147);
-      background-color: rgb(66, 53, 79);
-    }
+    border: 1px solid;
+    @include colorvars(border-color, separator);
+    @include colorvars(background-color, list-header);
 
     span {
       display: inline-block;
@@ -413,25 +411,10 @@
       }
     }
 
-    button {
-      appearance: none;
-      font-size: 100%;
-      font-family: inherit;
-      display: inline-block;
-      background-color: transparent;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      margin: 0;
-
-      &:hover {
-        background-color: color-mix(in srgb, lightpink, white 40%);
-      }
-    }
-
     hr {
       width: 0;
-      border-left: 1px solid white;
+      border-left: 1px solid;
+      @include colorvars(border-left-color, separator);
       border-right: none;
       border-top: none;
       border-bottom: none;

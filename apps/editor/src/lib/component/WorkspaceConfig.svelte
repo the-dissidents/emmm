@@ -38,13 +38,16 @@
 </fieldset>
 
 <style lang="scss">
+  @use '../../util' as *;
+
   fieldset {
     padding: 25px;
-    border: 1px solid lightgray;
+    border: 1px solid;
+    @include colorvars(border-color, box-border);
     border-radius: 0 0 3px 3px;
     box-sizing: border-box;
 
-    background-color: white;
+    @include colorvars(background-color, box-back);
 
     margin: 0;
     height: 100%;

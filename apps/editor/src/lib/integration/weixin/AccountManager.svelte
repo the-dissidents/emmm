@@ -108,12 +108,15 @@
   {/key}
 </Popup>
 
-<style>
+<style lang="scss">
+  @use '../../../util' as *;
+
   .hlayout {
     min-height: auto;
   }
   .invalid {
-    background-color: pink;
+    @include colorvars(background-color, invalid-back);
+    @include colorvars(color, invalid-text);
   }
 
   hr {

@@ -118,11 +118,14 @@
 {/if}
 
 <style lang='scss'>
+  @use '../../util' as *;
+
   details {
     font-size: 0.8rem;
 
     padding-left: 5px;
-    border-left: 1px solid gray;
+    border-left: 1px solid;
+    @include colorvars(border-color, separator);
     border-radius: 4px;
     margin-block: 5px;
 
@@ -142,20 +145,21 @@
   }
 
   code.escaped {
-    color: gray;
+    @include colorvars(color, disabled-text);
     &::before {
       content: '\\';
     }
   }
 
   code.interp {
-    color: darkcyan;
+    @include colorvars(color, accent1-border);
   }
 
   .text:has(+ details)::after {
     content: '';
     display: inline-block;
     width: 20px;
-    border-bottom: 1px dashed gray;
+    border-bottom: 1px dashed;
+    @include colorvars(border-color, separator-minor);
   }
 </style>

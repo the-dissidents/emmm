@@ -318,17 +318,20 @@ aside.the-end {
 }
 
 li.bullet {
-  margin-left: 1em;
+  margin-left: 0;
   display: flex;
   white-space: pre;
 
   &::before {
     content: "○\a";
+    text-align: right;
     display: block;
+    width: 2em;
+    min-width: 2em;
   }
 
   p {
-    margin-left: 1em;
+    margin-left: 0.5em;
     white-space: normal;
   }
 }
@@ -348,7 +351,7 @@ li.ordered {
   p {
     flex-grow: 1;
     margin-left: 0.5em;
-    white-space: pre-wrap;
+    white-space: normal;
 
     &:only-child {
       padding: 0;

@@ -1,10 +1,10 @@
 @use 'uchu';
 
-@use "../node_modules/@the_dissidents/svelte-ui/dist/main" as *;
+@use "../node_modules/@the_dissidents/svelte-ui/dist/main" as ui;
+@use './util' as *;
 
-@include configure(
-  $fontFamily:  (Helvetica, Arial, sans-serif),
-  $fontSize:    14px,
+@include ui.configure(
+  $ui-font-family: (Helvetica, Arial, sans-serif),
 
   $page-background-light:   #f6f6f6,
   // $page-background-medium:  uchu.$yin-2,
@@ -64,6 +64,20 @@
   $list-selection-light: thistle,
   $list-selection-dark:  uchu.$yin-7,
 
+  // Application-specific colors that have no direct svelte-ui equivalent.
+  $editor-accent-light: #f0a299,
+  $editor-accent-dark:  #8d6262,
+
+  $editor-banner-back-light: uchu.$pink-2,
+  $editor-banner-back-dark:  uchu.$pink-9,
+  $editor-banner-text-light: uchu.$red-9,
+  $editor-banner-text-dark:  uchu.$pink-1,
+
+  $invalid-back-light: uchu.$red-1,
+  $invalid-back-dark:  uchu.$red-9,
+  $invalid-text-light: uchu.$red-9,
+  $invalid-text-dark:  uchu.$red-1,
+
   // $border-radius-large: 3px,
   // $border-radius-small: 2px,
 );
@@ -71,14 +85,8 @@
 .veryimportant {
   font-size: 0.8rem;
   &:not([disabled]) {
-    @media (prefers-color-scheme: light) {
-      background-color: uchu.$pink-1;
-      color: uchu.$red-9;
-    }
-    @media (prefers-color-scheme: dark) {
-      background-color: uchu.$pink-9;
-      color: uchu.$pink-1;
-    }
+    @include colors(background-color, uchu.$pink-1, uchu.$pink-9);
+    @include colors(color, uchu.$red-9, uchu.$pink-1);
   }
 
   padding-block: 0.5em;

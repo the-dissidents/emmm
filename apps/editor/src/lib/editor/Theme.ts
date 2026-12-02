@@ -11,12 +11,12 @@ export const emmmTheme = [
             }
         },
         "&light": {
-            color: "black",
-            backgroundColor: "white",
+            color: "var(--text-light)",
+            backgroundColor: "var(--box-back-light)",
         },
         "&dark": {
-            color: "white",
-            backgroundColor: "#222",
+            color: "var(--text-dark)",
+            backgroundColor: "var(--page-background-dark)",
         },
         ".cm-gutters": {
             fontSize: '85%',
@@ -27,28 +27,31 @@ export const emmmTheme = [
             justifyContent: "right",
             minWidth: '50px',
             border: "none",
-            backgroundColor: "#f0a299",
-            color: "lavenderblush",
+            backgroundColor: "var(--editor-accent-light)",
+            color: "var(--text-light)",
         },
         "&dark .cm-gutters": {
-            backgroundColor: "#8d6262",
-            color: "lavenderblush",
+            backgroundColor: "var(--editor-accent-dark)",
+            color: "var(--text-dark)",
         },
         ".cm-content": {
-            caretColor: "black",
+            caretColor: "var(--text-light)",
             fontFamily: 'Roboto Mono, Menlo, Consolas, 等线, monospace',
         },
+        "&dark .cm-content": {
+            caretColor: "var(--text-dark)",
+        },
         "&light .cm-activeLine": {
-            backgroundColor: "#f0a29922",
+            backgroundColor: "color-mix(in srgb, var(--editor-accent-light) 13%, transparent)",
         },
         "&dark .cm-activeLine": {
-            backgroundColor: "#3a3a3a66",
+            backgroundColor: "color-mix(in srgb, var(--text-dark) 10%, transparent)",
         },
         "&light .cm-selectionBackground": {
-            backgroundColor: "#f0a29966",
+            backgroundColor: "color-mix(in srgb, var(--editor-accent-light) 40%, transparent)",
         },
         "&dark .cm-selectionBackground": {
-            backgroundColor: "#006aff66 !important",
+            backgroundColor: "color-mix(in srgb, var(--accent2-border-dark) 40%, transparent) !important",
         },
         ".cm-line": {
             padding: '0 15px 0 0',
@@ -61,17 +64,23 @@ export const emmmTheme = [
         },
         ".fu-indentation": {
             width: 'calc(var(--normal) - 2px)',
-            borderBottom: '2px dotted #CCC',
+            borderBottom: '2px dotted var(--separator-light)',
             position: 'absolute',
             left: '1px',
             top: '0.5lh'
         },
+        "&dark .fu-indentation": {
+            borderBottomColor: 'var(--separator-dark)',
+        },
         ".fu-hanging-visualizer": {
-            borderLeft: '4px solid #CCC',
+            borderLeft: '4px solid var(--separator-light)',
             position: 'absolute',
             left: 'calc(var(--hanging) - 1ch - 4px)',
             top: 'calc(1lh + 2px)',
             bottom: '0',
+        },
+        "&dark .fu-hanging-visualizer": {
+            borderLeftColor: 'var(--separator-dark)',
         },
         ".cm-cursor, .cm-dropCursor": {
             borderLeftWidth: '1.5px'
@@ -83,10 +92,10 @@ export const emmmTheme = [
             backgroundColor: "#074"
         },
         ".cm-highlightSpace": {
-            backgroundImage: "radial-gradient(circle at 50% 55%, #fff 15%, transparent 5%)"
+            backgroundImage: "radial-gradient(circle at 50% 55%, var(--box-back-light) 15%, transparent 5%)"
         },
         "&dark .cm-highlightSpace": {
-            backgroundImage: "radial-gradient(circle at 50% 55%, #222 15%, transparent 5%)"
+            backgroundImage: "radial-gradient(circle at 50% 55%, var(--page-background-dark) 15%, transparent 5%)"
         },
 
         ".em-pre": {
@@ -94,13 +103,16 @@ export const emmmTheme = [
             wordBreak: 'break-all'
         },
         ".em-args": {
-            color: 'dimgray'
+            color: 'var(--h5-text-light)'
         },
         "&dark .em-args": {
-            color: 'lightgray'
+            color: 'var(--h5-text-dark)'
         },
         ".em-escape": {
-            color: 'gainsboro'
+            color: 'var(--disabled-text-light)'
+        },
+        "&dark .em-escape": {
+            color: 'var(--disabled-text-dark)'
         },
         ".em-interp": {
             color: 'darkorange',
@@ -117,10 +129,11 @@ export const emmmTheme = [
         ":where(.em-role-link)": {
             color: 'darkblue',
             textDecoration: 'underline',
-            textDecorationColor: 'gray'
+            textDecorationColor: 'var(--h5-text-light)'
         },
         "&dark :where(.em-role-link)": {
             color: 'lightblue',
+            textDecorationColor: 'var(--h5-text-dark)',
         },
         ".em-role-emphasis": {
             fontStyle: 'italic'
@@ -135,7 +148,10 @@ export const emmmTheme = [
             backgroundColor: '#660'
         },
         ".em-role-commentary": {
-            color: 'gray',
+            color: 'var(--h5-text-light)',
+        },
+        "&dark .em-role-commentary": {
+            color: 'var(--h5-text-dark)',
         },
         ".em-role-pre": {
             fontFamily: 'Courier',
@@ -148,6 +164,9 @@ export const emmmTheme = [
         ".em-role-comment": {
             color: 'darkgreen',
             fontStyle: 'italic'
+        },
+        "&dark .em-role-comment": {
+            color: 'var(--accent1-border-dark)',
         },
 
         ".fu-structure-container": {
@@ -182,11 +201,17 @@ export const emmmTheme = [
         },
         ".cm-tooltip": {
             border: 'none',
-            boxShadow: '3px 2px 5px 0px rgba(0,0,0,0.5)',
+            boxShadow: '3px 2px 5px 0px var(--shadow-light)',
             borderRadius: '4px',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--box-back-light)',
+            color: 'var(--text-light)',
             overflow: 'hidden',
             fontSize: '85%'
+        },
+        "&dark .cm-tooltip": {
+            boxShadow: '3px 2px 5px 0px var(--shadow-dark)',
+            backgroundColor: 'var(--page-background-dark)',
+            color: 'var(--text-dark)',
         },
     })
 ];

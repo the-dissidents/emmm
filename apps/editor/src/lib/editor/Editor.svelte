@@ -188,7 +188,7 @@
 </div>
 
 <style lang='scss'>
-  @use '../../uchu';
+  @use '../../util' as *;
 
   .outer {
     display: flex;
@@ -205,8 +205,8 @@
     .banner {
       font-size: 85%;
       padding: 1px 6px;
-      background-color: uchu.$pink-2;
-      color: uchu.$red-9;
+      @include colorvars(background-color, editor-banner-back);
+      @include colorvars(color, editor-banner-text);
     }
 
     :global(.cm-editor) {
@@ -214,12 +214,7 @@
       overflow-y: scroll;
     }
 
-    @media (prefers-color-scheme: light) {
-      border: 1px solid #f0a299;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      border: 1px solid #8d6262;
-    }
+    border: 1px solid;
+    @include colorvars(border-color, editor-accent);
   }
 </style>
