@@ -1,6 +1,6 @@
 
 import { Memorized } from "$lib/config/Memorized.svelte";
-import { Debug } from "$lib/Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 import { fetch, type ClientOptions } from "@tauri-apps/plugin-http";
 import * as z from "zod/v4-mini";
 
@@ -87,7 +87,6 @@ export class ReverseProxyClient {
                 Debug.never(this.credential);
         }
         const url = new URL(endpoint, this.url);
-        console.log('requesting via reverse proxy', url);
         return await fetch(url, {
             ...(init ?? {}),
             headers: {

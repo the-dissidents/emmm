@@ -9,7 +9,7 @@ import * as dialog from '@tauri-apps/plugin-dialog';
 import * as fs from '@tauri-apps/plugin-fs';
 import { Workspace, type SerializedWorkspace, type WorkspaceContext } from './Workspace.svelte';
 import { defaultLibrary, defaultStyles } from '$lib/Templates';
-import { Debug } from '$lib/Debug';
+import { Debug } from '@the_dissidents/tauri-debug';
 import { CustomConfig } from '$lib/emmm/Custom';
 import * as emmm from '@the_dissidents/libemmm';
 
@@ -90,7 +90,7 @@ export abstract class EditableDocument extends Document {
 
     async #doAutoSave() {
         if (!this.isDirtySinceAutosave) {
-            console.log('no change since last autosave');
+            Debug.trace('no change since last autosave');
             return;
         }; // only autosave when changed
 

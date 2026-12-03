@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Debug } from "$lib/Debug";
+  import { Debug } from '@the_dissidents/tauri-debug';
   import { getVoices, say } from "$lib/integration/easter/Eggs";
   import { Interface } from "$lib/Interface.svelte";
   import { EditableDocument } from "$lib/workspace/Document.svelte";

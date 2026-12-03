@@ -75,6 +75,8 @@
     "clipboard-manager:allow-write-text",
     "clipboard-manager:allow-write-image",
     "clipboard-manager:allow-read-text",
-    "dialog:default"
+    "dialog:default",
+    "log:allow-log",
+    "log:default"
   ]
 }

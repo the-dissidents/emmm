@@ -1,4 +1,4 @@
-import { assert } from "./Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 import { fetch } from '@tauri-apps/plugin-http';
 import { readFile } from "@tauri-apps/plugin-fs";
 import mime from 'mime/lite';
@@ -31,7 +31,7 @@ export const DOMUtil = {
             for (let i = elem.attributes.length - 1; i >= 0; --i) {
                 newElem.attributes.setNamedItem(elem.attributes[i].cloneNode() as Attr);
             }
-            assert(elem.parentNode !== null);
+            Debug.assert(elem.parentNode !== null);
             elem.parentNode?.replaceChild(newElem, elem);
         } catch (e) {
             console.error('replaceTagName:', elem.tagName, '->', name, e);
@@ -40,7 +40,6 @@ export const DOMUtil = {
 }
 
 export async function readUrl(url: URL) {
-    console.log(url);
     if (url.protocol == 'file:') {
         return new Blob([await readFile(url)],
             { type: mime.getType(url.href) ?? undefined });

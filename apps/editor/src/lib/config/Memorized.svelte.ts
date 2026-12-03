@@ -1,7 +1,7 @@
 console.info('MemorizedValue loading');
 
 import { path } from "@tauri-apps/api";
-import { Debug } from "../Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 import * as fs from "@tauri-apps/plugin-fs";
 import * as z from "zod/v4-mini";
 
@@ -59,10 +59,10 @@ export abstract class Memorized<Serialized, Original = Serialized> extends Store
 
     static async init() {
         Debug.assert(!initialized);
-        console.log('reading memorized data:', await path.appConfigDir(), configPath);
+        Debug.trace('reading memorized data:', await path.appConfigDir(), configPath);
         try {
             if (!await fs.exists(configPath, {baseDir: fs.BaseDirectory.AppConfig})) {
-                console.log('no memorized data found');
+                Debug.trace('no memorized data found');
                 return;
             }
             const obj = JSON.parse(await fs.readTextFile(
@@ -71,11 +71,11 @@ export abstract class Memorized<Serialized, Original = Serialized> extends Store
                 if (key in memorizedData) {
                     memorizedData[key].deserialize(value);
                 } else {
-                    console.warn('unrecognized pair in memorized data file', key, value);
+                    Debug.warn('unrecognized pair in memorized data file', key, value);
                 }
             }
         } catch (e) {
-            console.warn('error reading memorized data:', e);
+            Debug.warn('error reading memorized data:', e);
         } finally {
             initialized = true;
             onInitCallbacks.forEach((x) => x());
@@ -99,7 +99,7 @@ export abstract class Memorized<Serialized, Original = Serialized> extends Store
         }
         await fs.writeTextFile(configPath,
             JSON.stringify(data), { baseDir: fs.BaseDirectory.AppConfig });
-        console.log('saved memorized values');
+        Debug.info('saved memorized values');
     }
 
     protected constructor(
@@ -158,7 +158,7 @@ export class SimpleMemorized<T extends z.core.$ZodType> extends Memorized<z.inpu
     protected override deserialize(value: unknown) {
         const result = z.safeParse(this.ztype, value);
         if (!result.success)
-            console.warn('type mismatch in memorized data file',
+            Debug.warn('type mismatch in memorized data file',
                 this.key, value, z.prettifyError(result.error));
         else
             this.set(result.data);
@@ -211,11 +211,11 @@ export class DictMemorized<
 
     protected override deserialize(value: unknown) {
         if (typeof value !== 'object' || value === null) {
-            console.warn('dict memorized: expected object, got', value);
+            Debug.warn('dict memorized: expected object, got', value);
             return;
         }
         const result = z.safeParse(this.zout, value);
-        if (!result.success) console.warn('type mismatch in dict memorized data file',
+        if (!result.success) Debug.warn('type mismatch in dict memorized data file',
             this.key, z.prettifyError(result.error));
         else
             this.set(new Map(result.data));

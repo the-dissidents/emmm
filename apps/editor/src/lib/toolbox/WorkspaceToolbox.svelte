@@ -13,7 +13,7 @@
   import { menu } from "@tauri-apps/api";
   import { platform } from "@tauri-apps/plugin-os";
   import { EditableDocument } from "$lib/workspace/Document.svelte";
-  import { Debug } from "$lib/Debug";
+  import { Debug } from '@the_dissidents/tauri-debug';
 
   let showHidden = Memorized.$('showHidden', z.boolean(), false);
   const assetExts = /\.(jpg|jpeg|png|gif|webp|svg|tiff)$/;
@@ -74,7 +74,6 @@
           if (doc.externallyModified)
             doc.dirty = true;
         }
-        console.log(e);
       }
     }, { delayMs: 500, recursive: true });
   });

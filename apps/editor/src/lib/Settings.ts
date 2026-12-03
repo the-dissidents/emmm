@@ -1,7 +1,7 @@
 import { path } from "@tauri-apps/api";
 import { BaseDirectory } from "@tauri-apps/plugin-fs";
 import * as fs from "@tauri-apps/plugin-fs"
-import { assert } from "./Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 import { guardAsync } from "./Interface.svelte";
 
 const configPath = 'config.json';
@@ -36,20 +36,20 @@ async function saveSettings() {
     guardAsync(async () => {
         await fs.writeTextFile(configPath,
             JSON.stringify(configData), {baseDir: BaseDirectory.AppConfig});
-        console.log('saved config');
+        Debug.trace('saved config');
     }, 'error saving config');
 }
 
 export const Settings = {
     async init() {
-        console.log('config path:', await path.appConfigDir(), configPath);
+        Debug.trace('config path:', await path.appConfigDir(), configPath);
         try {
             if (!await fs.exists(configPath, {baseDir: BaseDirectory.AppConfig}))
-                console.log('no config file found')
+                Debug.trace('no config file found')
             else configData = JSON.parse(await fs.readTextFile(
                 configPath, {baseDir: BaseDirectory.AppConfig}));
         } catch (e) {
-            console.error('error reading config file:', e);
+            Debug.error('error reading config file:', e);
         } finally {
             settingsInitialized = true;
             for (const callback of onInitCallbacks)
@@ -63,12 +63,12 @@ export const Settings = {
     },
 
     async set<prop extends ConfigKey>(key: prop, value: ConfigType[prop]) {
-        assert(settingsInitialized);
+        Debug.assert(settingsInitialized);
         configData[key] = value;
         await saveSettings();
     },
     get<prop extends ConfigKey>(key: prop): ConfigType[prop] {
-        assert(settingsInitialized);
+        Debug.assert(settingsInitialized);
         return configData[key];
     }
 }

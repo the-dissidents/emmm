@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as emmm from '@the_dissidents/libemmm';
-  import { Debug } from '$lib/Debug';
+  import { Debug } from '@the_dissidents/tauri-debug';
 
   interface Props {
     node?: emmm.DocumentNode

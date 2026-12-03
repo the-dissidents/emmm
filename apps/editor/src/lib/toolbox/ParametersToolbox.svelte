@@ -15,7 +15,6 @@
   let useMojikit = Interface.useMojikit;
 
   function doDeriveColors() {
-    console.log('changed');
     if ($autoColor) $colors = deriveColorsFrom($colors.theme);
     colors.markChanged();
     Interface.requestRender();

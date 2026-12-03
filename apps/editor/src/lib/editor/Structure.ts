@@ -1,7 +1,7 @@
 import { Facet, type Text } from "@codemirror/state";
 import * as emmm from '@the_dissidents/libemmm';
 import { emmmDocument } from "./ParseData";
-import { Debug } from "$lib/Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 
 export enum FoldUnit {
     Begin, End, Vertical, Top, Bottom, Space, BottomJoin, TopJoin

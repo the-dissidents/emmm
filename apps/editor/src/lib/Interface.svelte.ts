@@ -1,18 +1,17 @@
 import { writable } from "svelte/store"
 import { ZArticleColors } from "./ColorTheme";
 import * as Color from "colorjs.io/fn";
+import * as z from "zod/v4-mini";
 
 import * as emmm from '@the_dissidents/libemmm';
 import { DarkMode } from '@the_dissidents/weixin-dark-mode';
 import { Memorized } from "./config/Memorized.svelte";
 
-import * as z from "zod/v4-mini";
-
 import { defaultStyles, defaultLibrary } from './Templates';
 
-import { Debug } from "./Debug";
 import { renderDocument } from "./Render";
 import { Workspace } from "./workspace/Workspace.svelte";
+import { Debug } from '@the_dissidents/tauri-debug';
 import { EventHost } from "@the_dissidents/svelte-ui";
 import { processDocument, type Options } from "@the_dissidents/mojikit";
 import { EmmmDocument } from "./workspace/Document.svelte";
@@ -42,7 +41,7 @@ export async function guardAsync<T>(x: () => Promise<T>, msg: string, fallback?:
         return await x();
     } catch (x) {
         Interface.status.set(`${msg}: ${String(x)}`);
-        console.info('guard:', msg, x);
+        Debug.info('guard:', msg, x);
         return fallback;
     };
 }
@@ -59,7 +58,7 @@ export function guard<T>(x: () => T, msg: string, fallback?: T) {
         return x();
     } catch (x) {
         Interface.status.set(`${msg}: ${String(x)}`);
-        console.info('guard:', msg, x);
+        Debug.info('guard:', msg, x);
         return fallback;
     };
 }

@@ -4,7 +4,7 @@ import { convertNewlines, inlineBeforeAfter, inlineCss } from "@the_dissidents/d
 import { path } from "@tauri-apps/api";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import * as fs from "@tauri-apps/plugin-fs";
-import { Debug } from "$lib/Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 import { findBoundingRect } from "$lib/details/BoundingRect";
 import { toCanvas } from "$lib/details/ElementToCanvas";
 import { WeixinClient } from "./API.svelte";
@@ -38,7 +38,7 @@ async function prerenderElement(e: HTMLElement, width: number, height: number) {
         const blob = await toCanvas(e, width, height, devicePixelRatio);
         await fs.writeFile(file, new Uint8Array(await blob.arrayBuffer()));
     } catch (e) {
-        console.warn(e);
+        Debug.warn(e);
         return null;
     }
     return file;
@@ -79,18 +79,17 @@ export async function prerender(win: Window, doc: Document, progress?: ProgressR
     for (const elem of toPrerender) {
         const inlined = copy.querySelector(`[data-prerender-id="${i}"]`);
         Debug.assert(!!inlined);
-        console.log(inlined.outerHTML);
         i++;
 
         const rect = findBoundingRect(elem);
         if (!rect) {
-            console.log('element has no size:', elem);
+            Debug.warn('prerender: element has no size:', elem);
             continue;
         }
 
         const file = await prerenderElement(inlined as HTMLElement, rect.width, rect.height);
         if (!file) {
-            console.log('failed to prerender', inlined);
+            Debug.warn('prerender: failed', inlined);
             continue;
         }
 
@@ -143,7 +142,6 @@ export async function postprocess(
     for (const elem of [...copy.body.querySelectorAll('*')]) {
         // remove outlinks
         if (elem.tagName == 'A') {
-            // console.log(elem);
             const anchor = elem as HTMLAnchorElement;
             try {
                 const url = new URL(anchor.href);
@@ -181,7 +179,6 @@ export async function postprocess(
         if (!cache) {
             notCached++;
         } else {
-            console.log('bkg img cache', cache);
             const result = await compileStyles({
                 sass: Workspace.stylesheet.source,
                 colors: Interface.colors.get(),
@@ -202,7 +199,7 @@ export async function postprocess(
             DOMUtil.replaceTagName(elem, 'span', copy);
         }
         else if (!PRESERVE.has(elem.tagName.toLowerCase())) {
-            console.warn('unhandled element type:', elem.tagName);
+            Debug.warn('unhandled element type:', elem.tagName);
         }
     });
 

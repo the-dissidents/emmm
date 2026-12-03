@@ -1,4 +1,4 @@
-import { Debug } from "$lib/Debug"
+import { Debug } from '@the_dissidents/tauri-debug'
 import { RustAPI } from "$lib/RustAPI"
 
 const GENERIC_FAMILIES = new Set([
@@ -52,7 +52,7 @@ async function fontFacesFor(families: string[]): Promise<string> {
         }
         for (const [family, list] of rules) {
             if (list.length == 0)
-                console.warn('no font data found for family:', family);
+                Debug.warn('no font data found for family:', family);
             fontCssCache.set(family, list.join('\n'));
         }
     }

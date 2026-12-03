@@ -3,7 +3,7 @@ import * as fs from '@tauri-apps/plugin-fs';
 import * as z from 'zod/v4-mini';
 import { ConfigDocument, Document, EditableDocument, EmmmDocument, LibDocument, StyleDocument } from './Document.svelte';
 import { defaultSource } from '../Templates';
-import { Debug } from '$lib/Debug';
+import { Debug } from '@the_dissidents/tauri-debug';
 import { EventHost } from '@the_dissidents/svelte-ui';
 import { join } from '@tauri-apps/api/path';
 import { PluginManager } from '$lib/plugin/Plugin.svelte';
@@ -105,11 +105,11 @@ export class WorkspaceContext {
                 for (const [k, v] of Object.entries(plugin.config))
                     p.setConfig(k, v);
             } catch (e) {
-                console.warn(e);
+                Debug.warn(e);
             }
         }
 
-        console.log('opened workspace at', path);
+        Debug.trace('opened workspace at', path);
         defaultPath.set(path);
         this.onWorkspaceChanged.dispatch();
         return true;

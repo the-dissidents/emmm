@@ -7,7 +7,7 @@
   import { _ } from 'svelte-i18n';
   import * as dialog from '@tauri-apps/plugin-dialog';
 
-  import { Debug } from './Debug';
+  import { Debug } from '@the_dissidents/tauri-debug';
   import { Interface } from './Interface.svelte';
   import { DebouncedTask } from './details/DebouncedTask';
 

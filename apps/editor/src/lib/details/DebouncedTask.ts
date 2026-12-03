@@ -1,4 +1,4 @@
-import { Debug } from "$lib/Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 
 /** Note: in case the executor is async, this class does **not** prevent it from being called while a previous invocation still running */
 export class DebouncedTask<Args extends any[]> {

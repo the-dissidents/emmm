@@ -8,7 +8,7 @@
 
   import * as dialog from "@tauri-apps/plugin-dialog";
   import * as fs from "@tauri-apps/plugin-fs";
-  import { Debug } from "$lib/Debug";
+  import { Debug } from '@the_dissidents/tauri-debug';
 
   function preferredName(names: Record<string, string>) {
     if ($locale && $locale in names)

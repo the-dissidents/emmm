@@ -3,11 +3,12 @@ import * as emmm from "@the_dissidents/libemmm";
 import { emmmDocument } from "./ParseData";
 import { EditorView, keymap } from "@codemirror/view";
 import { EditorSelection, Prec } from "@codemirror/state";
+import { Debug } from "@the_dissidents/tauri-debug";
 
 const autocompleteSource: CompletionSource = (ctx) => {
     const doc = ctx.state.field(emmmDocument);
     if (!doc) {
-        console.log('autocompletion: no doc');
+        Debug.warn('autocompletion: no doc');
         return null;
     }
 

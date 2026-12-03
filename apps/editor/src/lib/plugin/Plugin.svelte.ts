@@ -1,4 +1,4 @@
-import { Debug } from "$lib/Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 import { CommandDefinitions, HookDefinitions, I18nString, PluginManifest, PluginUIValueType, type CommandName, type CommandParam, type CommandReturnData, type HookArgs, type HookName, type HookReturn, type PluginUIItemType } from "./Types";
 import { PluginCommandHandlers } from "./Implementation.svelte";
 
@@ -48,7 +48,7 @@ export class PluginManager {
             return;
         }
 
-        console.log(`receiving command from ${inst.manifest.id}`, command, args);
+        Debug.trace(`receiving command from ${inst.manifest.id}`, command, args);
         try {
             const result = await PluginCommandHandlers[command](args.data as never, inst);
             inst.postResponse(command, result);
@@ -87,7 +87,7 @@ export class PluginManager {
         Debug.assert(inst instanceof PluginInstanceImpl);
 
         const name = inst.manifest.id + '.js';
-        console.log('installing plugin', name);
+        Debug.info('installing plugin', name);
         if (/\.\.|\/|\\/.test(name))
             throw new Error('invalid plugin id');
 
@@ -140,14 +140,13 @@ export class PluginManager {
             return true;
         });
         inst.window.postMessage({ type: 'host:ready' }, HOST_ORIGIN);
-        console.log('plugin ready:', inst.manifest);
+        Debug.info('plugin ready:', inst.manifest.id, inst.manifest.version);
 
         const old = this.#instances.find((x) => x.manifest.id == inst.manifest.id);
         this.#instances.push(inst);
 
         if (old) {
             for (const item of Object.values(inst.manifest.ui)) {
-                console.log(item.key, item, old.getConfigType(item.key));
                 if ('input' in item && old.getConfigType(item.key) === item.input)
                     inst.setConfig(item.key, old.getConfig(item.key));
             }
@@ -174,7 +173,7 @@ export class PluginManager {
             try {
                 await inst.unload();
             } catch (e) {
-                console.warn('error unloading plugin', inst, e);
+                Debug.warn('error unloading plugin', inst, e);
             }
         }
         this.#instances = [];
@@ -314,9 +313,6 @@ class PluginInstanceImpl implements PluginInstance {
 
             const doc = document.implementation.createHTMLDocument();
             addScript(doc, bootstrapScript + source);
-            // addScript(doc, bootstrapScript);
-            // addScript(doc, source);
-            console.log(doc);
             frame.srcdoc = doc.documentElement.outerHTML;
         });
         return new PluginInstanceImpl(source, frame, manifest);
@@ -327,7 +323,7 @@ class PluginInstanceImpl implements PluginInstance {
             { type: `host:command:${cmd}`, status: 'error', message, payload }, HOST_ORIGIN);
         else this.window.postMessage(
             { type: 'host:error', message, payload }, HOST_ORIGIN);
-        console.log(`posted error to ${this.manifest.id}`, cmd, message, payload);
+        Debug.trace(`posted error to ${this.manifest.id}`, cmd, message, payload);
     }
 
     postResponse<C extends CommandName>(
@@ -337,13 +333,13 @@ class PluginInstanceImpl implements PluginInstance {
             { type: `host:command:${name}`, status: 'ok', result: result.data },
             HOST_ORIGIN, result.transfer
         );
-        console.log(`posted response to ${this.manifest.id}`, name, result);
+        Debug.trace(`posted response to ${this.manifest.id}`, name, result);
     }
 
     async dispatch<H extends HookName>(
         name: H, args: HookArgs<H>
     ): Promise<undefined | HookReturn<H>> {
-        console.log(`posted hook notification to ${this.manifest.id}`, name, args);
+        Debug.trace(`posted hook notification to ${this.manifest.id}`, name, args);
 
         const msg = await new Promise<any>((resolve, reject) => {
             setTimeout(() => reject('hook timed out'), TIMEOUT);
@@ -359,7 +355,7 @@ class PluginInstanceImpl implements PluginInstance {
                 HOST_ORIGIN, args.transfer
             );
         });
-        console.log(`got hook result from ${this.manifest.id}`, name, msg);
+        Debug.trace(`got hook result from ${this.manifest.id}`, name, msg);
         if (!msg.result) return undefined;
 
         const result = HookDefinitions[name].shape.return.safeParse(msg.result);

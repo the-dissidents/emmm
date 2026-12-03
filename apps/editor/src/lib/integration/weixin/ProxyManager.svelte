@@ -5,7 +5,7 @@
   import { Memorized } from "$lib/config/Memorized.svelte";
   import { _ } from 'svelte-i18n';
   import { ReverseProxyClient } from "./ProxyClient.svelte";
-  import { Debug } from "$lib/Debug";
+  import { Debug } from '@the_dissidents/tauri-debug';
   import { menu } from "@tauri-apps/api";
 
   interface Props {

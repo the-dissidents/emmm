@@ -2,7 +2,7 @@ import { RangeSet, RangeSetBuilder, StateEffect } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, ViewUpdate, WidgetType, type DecorationSet } from "@codemirror/view";
 import * as emmm from "@the_dissidents/libemmm";
 import { emmmDocument, type EmmmParseData } from "./ParseData";
-import { Debug } from "$lib/Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 
 type Range = {
     start: number,

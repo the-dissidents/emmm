@@ -1,7 +1,7 @@
 import { get, readonly, writable, type Readable } from "svelte/store";
 import { fetch } from '@tauri-apps/plugin-http';
 import { RequestFailedError } from "$lib/Util";
-import { assert, Debug } from "$lib/Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 import { BaseDirectory, writeFile } from "@tauri-apps/plugin-fs";
 import { appLocalDataDir, join } from "@tauri-apps/api/path";
 import { Memorized } from "$lib/config/Memorized.svelte";
@@ -96,7 +96,7 @@ function parseArticle(json: any): WeixinArticle {
             commentOpen: json.need_open_comment > 0,
         }
     } else {
-        assert(json.article_type == 'newspic');
+        Debug.assert(json.article_type == 'newspic');
         return {
             articleType: 'newspic',
             title: json.title,
@@ -122,7 +122,7 @@ function makeArticle(obj: WeixinArticle): any {
             need_open_comment: obj.commentOpen ? 1 : 0,
         }
     } else {
-        assert(obj.articleType == 'newspic');
+        Debug.assert(obj.articleType == 'newspic');
         return {
             articleType: 'newspic',
             title: obj.title,
@@ -259,7 +259,7 @@ export class WeixinClient {
             ? await this.proxy.fetch(`${path}?` + params, init)
             : await fetch(`https://api.weixin.qq.com/cgi-bin/${path}?` + params, init);
 
-        console.log(`${path}: ${r.status} in ${(performance.now() - t0).toFixed(0)}ms`);
+        Debug.trace(`${path}: ${r.status} in ${(performance.now() - t0).toFixed(0)}ms`);
         if (!r.ok) throw new RequestFailedError(r);
         return r;
     }
@@ -376,14 +376,14 @@ export class WeixinClient {
         if (!this.tokenOk && (!this.autoFetchToken || await this.fetchToken()))
             throw new WeixinInvalidTokenError();
 
-        console.log('downloadAsset', id, name, force);
+        Debug.trace('downloadAsset', id, name, force);
         const r = await this.#rawExec(
             'material/get_material', JSON.stringify({ "media_id": id }));
         const filename = `${id}-${[...name].filter((x) => /[a-zA-Z0-9.]/.test(x)).join('')}`;
         await writeFile(filename,
             new Uint8Array(await r.arrayBuffer()), { baseDir: BaseDirectory.AppLocalData });
         const path = await join(await appLocalDataDir(), filename);
-        console.log('downloadAsset done', id, name);
+        Debug.trace('downloadAsset done', id, name);
 
         this.#assetCache.set(id, path);
         this.#syncCache();

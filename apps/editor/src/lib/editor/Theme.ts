@@ -28,7 +28,7 @@ export const emmmTheme = [
             minWidth: '50px',
             border: "none",
             backgroundColor: "var(--editor-accent-light)",
-            color: "var(--text-light)",
+            color: "var(--text-dark)",
         },
         "&dark .cm-gutters": {
             backgroundColor: "var(--editor-accent-dark)",

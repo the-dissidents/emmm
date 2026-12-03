@@ -1,6 +1,7 @@
 import * as Color from 'colorjs.io/fn';
 import * as z from "zod/v4-mini";
 import type * as sass from "sass";
+import { Debug } from '@the_dissidents/tauri-debug';
 
 export const ZColor = z.codec(z.string(), z.custom<Color.PlainColorObject>(),
 {
@@ -8,7 +9,7 @@ export const ZColor = z.codec(z.string(), z.custom<Color.PlainColorObject>(),
         try {
             return Color.getColor(x);
         } catch {
-            console.warn('error parsing color', x);
+            Debug.warn('error parsing color', x);
             return Color.getColor('white');
         }
     },

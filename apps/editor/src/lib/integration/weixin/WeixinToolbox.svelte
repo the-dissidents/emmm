@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { assert, Debug } from "../../Debug";
+  import { Debug } from '@the_dissidents/tauri-debug';
   import { WeixinClient } from './API.svelte';
   import { guardAsync, Interface } from '../../Interface.svelte';
   import { type ProgressReporter } from '../../Util';
@@ -99,7 +99,7 @@
 
   const updateImgList = new DebouncedTask(async () => {
     let doc = Interface.frame?.contentDocument;
-    assert(doc !== undefined && doc !== null);
+    Debug.assert(doc !== undefined && doc !== null);
     sourceImgs = [];
 
     const promises: Promise<void>[] = [];

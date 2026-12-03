@@ -2,7 +2,7 @@ import type { CommandName } from "./Types"
 import type { PluginCommandHandler } from "./Plugin.svelte"
 import * as dialog from "@tauri-apps/plugin-dialog";
 import * as fs from "@tauri-apps/plugin-fs";
-import { Debug } from "$lib/Debug";
+import { Debug } from '@the_dissidents/tauri-debug';
 
 let counter = $state(0);
 
@@ -15,15 +15,15 @@ export const PluginCommandHandlers: { readonly [C in CommandName]: PluginCommand
         return { data: undefined };
     },
     'log': (p, inst) => {
-        console.log(`[Plugin ${inst.manifest.id}]`, p);
+        Debug.info(`[Plugin ${inst.manifest.id}]`, p);
         return { data: undefined };
     },
     'warn': (p, inst) => {
-        console.warn(`[Plugin ${inst.manifest.id}]`, p);
+        Debug.warn(`[Plugin ${inst.manifest.id}]`, p);
         return { data: undefined };
     },
     'error': (p, inst) => {
-        console.error(`[Plugin ${inst.manifest.id}]`, p);
+        Debug.error(`[Plugin ${inst.manifest.id}]`, p);
         return { data: undefined };
     },
     'read-text-file': async (path) => {

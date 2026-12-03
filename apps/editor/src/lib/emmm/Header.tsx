@@ -183,7 +183,6 @@ export const infoFieldSystem = new emmm.SystemModifierDefinition(
         const data = cxt.get(header)!;
         const previous = data.fields.findIndex(([a, _]) => a == key);
         if (previous >= 0) {
-            console.log(node.head);
             msgs = [new emmm.messages.OverwriteSpecialVariableMessage(
                 node.head, key, "<...>")];
             data.fields.splice(previous, 1);
