@@ -143,7 +143,7 @@ const emmui = {
      */
     on(name, handler) {
         if (name in hookHandlers) {
-            void this.call('log', `warning: overwriting hook: ${name}`);
+            void this.call('warn', `overwriting hook: ${name}`);
         }
         hookHandlers[name] = handler;
     },
@@ -156,7 +156,7 @@ const emmui = {
      */
     onAction(name, handler) {
         if (name in actionCallbacks) {
-            void this.call('log', `warning: overwriting action callback: ${name}`);
+            void this.call('warn', `overwriting action callback: ${name}`);
         }
         actionCallbacks[name] = handler;
     },

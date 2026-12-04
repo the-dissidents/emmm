@@ -112,12 +112,6 @@ export const Interface = $state({
     get previewIsDarkMode() { return previewIsDark; },
     get setPreviewDarkMode() { return setPreviewDarkMode; },
 
-    /** @deprecated */
-    stylesheet: Memorized.$('stylesheet', z.string(), defaultStyles),
-
-    /** @deprecated */
-    library: Memorized.$('library', z.string(), defaultLibrary),
-
     invertedPreview: Memorized.$('invertedPreview', z.boolean(), false),
     syncScrolling: Memorized.$('syncScrolling', z.boolean(), false),
     useMojikit: Memorized.$('useMojikit', z.boolean(), true),

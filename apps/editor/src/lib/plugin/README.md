@@ -10,7 +10,7 @@ import type {} from "@the_dissidents/emmui-plugin-sdk";
 
 This gives you the `emmui` object in `globalThis`.
 
-Note the `import type` prevents the bundler from attempting to compile the API along with your code. This won't work because it should be injected to the environment at runtime.
+Note the `import type` prevents the bundler from attempting to compile the API along with your code. That won't work because it should be injected to the environment at runtime.
 
 ## Important concepts
 

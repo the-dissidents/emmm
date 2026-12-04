@@ -16,6 +16,7 @@
         "test": "echo \"Error: no test specified\" && exit 1"
     },
     "devDependencies": {
+        "@the_dissidents/local-deps": "^0.1.0",
         "concurrently": "^10.0.5",
         "eslint": "^10.11.0",
         "prettier": "^3.9.9",

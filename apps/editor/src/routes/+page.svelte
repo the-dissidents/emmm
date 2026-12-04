@@ -11,15 +11,12 @@
 
   import * as z from "zod/v4-mini";
   import { Workspace } from '$lib/workspace/Workspace.svelte';
+  import { Keybinding } from '$lib/Keybinding';
 
   const currentWindow = getCurrentWindow();
 
   const windowW = Memorized.$('windowW', z.number(), 1400);
   const windowH = Memorized.$('windowH', z.number(), 900);
-
-  Memorized.init().then(() => {
-    currentWindow.setSize(new LogicalSize($windowW, $windowH));
-  });
 
   currentWindow.onCloseRequested(async (e) => {
     const factor = await currentWindow.scaleFactor();
@@ -41,9 +38,14 @@
   });
 
   async function init() {
+    await Memorized.init();
+    await Keybinding.init();
+
     const v = await getVersion();
     await currentWindow.setTitle(`emmui ${v} (${arch()}/${platform()}${version()})`);
+    await currentWindow.setSize(new LogicalSize($windowW, $windowH));
   }
+
   onMount(init);
 </script>
 

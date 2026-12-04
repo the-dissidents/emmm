@@ -1,6 +1,6 @@
 {
   "name": "kfgui",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "",
   "type": "module",
   "scripts": {
@@ -36,6 +36,7 @@
     "@the_dissidents/mojikit": "^0.0.6",
     "@the_dissidents/svelte-ui": "^0.0.28",
     "@the_dissidents/tauri-debug": "^0.1.1",
+    "@the_dissidents/tauri-keybinding": "^0.1.0",
     "@the_dissidents/weixin-dark-mode": "workspace:*",
     "@types/wcwidth": "^1.0.2",
     "colorjs.io": "^0.6.1",

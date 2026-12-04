@@ -15,46 +15,13 @@
   import { EditableDocument, EmmmDocument, MovableDocument } from "$lib/workspace/Document.svelte";
   import { FilePlusIcon, FolderOpenIcon, SaveIcon, SavePlusIcon } from "@lucide/svelte";
   import { Tooltip } from "@the_dissidents/svelte-ui";
+  import { WorkspaceCommands } from "$lib/workspace/Commands";
 
   let progress = Interface.progress;
 
   const libraryUrl = Memorized.$('librarySyncUrl', z.string(), 'https://raw.githubusercontent.com/the-dissidents/emmm/refs/heads/main/apps/editor/src/template/testlib.txt');
 
   const stylesUrl = Memorized.$('stylesSyncUrl', z.string(), 'https://raw.githubusercontent.com/the-dissidents/emmm/refs/heads/main/apps/editor/src/template/stylesheet.scss');
-
-  function newDocument() {
-    Workspace.newDocument();
-  }
-
-  async function openDocument() {
-    try {
-      await Workspace.openDialog();
-    } catch (e) {
-      Interface.status.set($_('file.msg.error-open', { values: { error: String(e) } }));
-    }
-  }
-
-  async function saveActive() {
-    const doc = Workspace.active;
-    if (!doc) return;
-    try {
-      if (await doc.save())
-        Interface.status.set($_('file.msg.saved', { values: { path: doc.path ?? doc.name } }));
-    } catch (e) {
-      Interface.status.set($_('file.msg.error-save', { values: { error: String(e) } }));
-    }
-  }
-
-  async function saveAsActive() {
-    const doc = Workspace.active;
-    if (!(doc instanceof MovableDocument)) return;
-    try {
-      if (await doc.saveAs())
-        Interface.status.set($_('file.msg.saved', { values: { path: doc.path ?? doc.name } }));
-    } catch (e) {
-      Interface.status.set($_('file.msg.error-save', { values: { error: String(e) } }));
-    }
-  }
 
   async function insertFromClipboard() {
     let result: string | undefined;
@@ -199,28 +166,28 @@
 
 <h5>{$_('tab.file')}</h5>
 <Tooltip text={$_('file.new')}>
-  <button class="veryimportant" onclick={newDocument}>
+  <button class="veryimportant" onclick={() => WorkspaceCommands.newDocument.call()}>
     <FilePlusIcon />
   </button>
 </Tooltip>
 
 <Tooltip text={$_('file.open')}>
-  <button class="veryimportant" onclick={openDocument}>
+  <button class="veryimportant" onclick={() => WorkspaceCommands.openDocument.call()}>
     <FolderOpenIcon />
   </button>
 </Tooltip>
 
 <Tooltip text={$_('file.save')}>
   <button class="veryimportant"
-    disabled={!Workspace.active?.path}
-    onclick={saveActive}
+    disabled={!WorkspaceCommands.saveActiveDocument.isApplicable}
+    onclick={() => WorkspaceCommands.saveActiveDocument.call()}
   ><SaveIcon /></button>
 </Tooltip>
 
 <Tooltip text={$_('file.save-as')}>
   <button class="veryimportant"
-    disabled={!(Workspace.active instanceof MovableDocument)}
-    onclick={saveAsActive}
+    disabled={!WorkspaceCommands.saveActiveDocumentAs.isApplicable}
+    onclick={() => WorkspaceCommands.saveActiveDocumentAs.call()}
   ><SavePlusIcon /></button>
 </Tooltip>
 
@@ -240,12 +207,12 @@
   </tr>
 </tbody></table>
 
-<button class="important" onclick={() => {
-  Workspace.openDocument(Workspace.library);
-}}>{$_('sync.edit-library')}</button>
-<button class="important" onclick={() => {
-  Workspace.openDocument(Workspace.stylesheet);
-}}>{$_('sync.edit-stylesheet')}</button>
+<button class="important" onclick={() => WorkspaceCommands.editLibrary.call()}>
+  {$_('sync.edit-library')}
+</button>
+<button class="important" onclick={() => WorkspaceCommands.editStylesheet.call()}>
+  {$_('sync.edit-stylesheet')}
+</button>
 <button class="veryimportant" onclick={updateAll}>
   {$_('sync.update-all')}
 </button>

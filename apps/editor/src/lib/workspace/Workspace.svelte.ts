@@ -213,7 +213,7 @@ export class WorkspaceContext {
         return doc;
     }
 
-    async openDialog(): Promise<EmmmDocument | null> {
+    async askOpenDocument(): Promise<EmmmDocument | null> {
         const selected = await dialog.open({ filters: EmmmDocument.filter });
         const path = Array.isArray(selected) ? selected[0] : selected;
         if (!path) return null;

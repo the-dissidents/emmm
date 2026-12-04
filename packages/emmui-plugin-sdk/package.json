@@ -1,7 +1,7 @@
 {
   "name": "@the_dissidents/emmui-plugin-sdk",
   "version": "0.0.1",
-  "description": "Global TypeScript declarations for myApp",
+  "description": "Global TypeScript declarations for `emmui` plugins",
   "types": "./index.d.ts",
   "exports": {
     ".": {

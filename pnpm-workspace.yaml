@@ -13,3 +13,7 @@ minimumReleaseAge: 1440
 
 minimumReleaseAgeExclude:
   - '@the_dissidents/*'
+
+overrides:
+  '@the_dissidents/tauri-debug': file:../tauri-utils/packages/debug
+  '@the_dissidents/tauri-keybinding': file:../tauri-utils/packages/keybinding
