@@ -71,7 +71,7 @@ export abstract class Memorized<Serialized, Original = Serialized> extends Store
                 if (key in memorizedData) {
                     memorizedData[key].deserialize(value);
                 } else {
-                    Debug.warn('unrecognized pair in memorized data file', key, value);
+                    Debug.warn('unrecognized pair in memorized data file', key);
                 }
             }
         } catch (e) {
